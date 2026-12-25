@@ -1,0 +1,38 @@
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import EmployerShell from '../components/EmployerShell';
+import { RequireEmployer, RouteErrorPage } from '../components/RouteGuards';
+import LoginPage from '../pages/Login';
+import NotFoundPage from '../pages/NotFound';
+import PlaceholderPage from '../pages/Placeholder';
+import WorkbenchPage from '../pages/Workbench';
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    errorElement: <RouteErrorPage />,
+    children: [
+      { index: true, element: <Navigate to="/workbench" replace /> },
+      { path: 'login', element: <LoginPage /> },
+      {
+        element: <RequireEmployer />,
+        children: [
+          {
+            element: <EmployerShell />,
+            children: [
+              { path: 'workbench', element: <WorkbenchPage /> },
+              { path: 'positions', element: <PlaceholderPage section="positions" /> },
+              { path: 'positions/new', element: <PlaceholderPage section="addPosition" /> },
+              { path: 'candidates', element: <PlaceholderPage section="candidates" /> },
+              { path: 'interviews', element: <PlaceholderPage section="interviews" /> },
+              { path: 'company', element: <PlaceholderPage section="company" /> },
+              { path: 'settings', element: <PlaceholderPage section="settings" /> },
+            ],
+          },
+        ],
+      },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+]);
+
+export default router;
