@@ -4,6 +4,8 @@ import { RequireEmployer, RouteErrorPage } from '../components/RouteGuards';
 import LoginPage from '../pages/Login';
 import NotFoundPage from '../pages/NotFound';
 import PlaceholderPage from '../pages/Placeholder';
+import PositionEditorPage from '../pages/PositionEditor';
+import PositionsPage from '../pages/Positions';
 import ResumesPage from '../pages/Resumes';
 import WorkbenchPage from '../pages/Workbench';
 
@@ -21,8 +23,9 @@ const router = createBrowserRouter([
             element: <EmployerShell />,
             children: [
               { path: 'workbench', element: <WorkbenchPage /> },
-              { path: 'positions', element: <PlaceholderPage section="positions" /> },
-              { path: 'positions/new', element: <PlaceholderPage section="addPosition" /> },
+              { path: 'positions', element: <PositionsPage /> },
+              { path: 'positions/new', element: <PositionEditorPage /> },
+              { path: 'positions/:id/edit', element: <PositionEditorPage /> },
               { path: 'candidates', element: <ResumesPage /> },
               { path: 'candidates/:id', element: <ResumesPage /> },
               { path: 'interviews', element: <PlaceholderPage section="interviews" /> },
