@@ -13,10 +13,10 @@ Built from the Stitch employer login and workbench designs and connected to the 
 | ------------ | ------------------------------------------------------------------------------------------------- |
 | `/login`     | Employer sign-in (EN/ID), password visibility, real API errors, signed-in redirect                |
 | `/workbench` | Live employer dashboard: KPI ledger, latest applications, 7-day volume, interviews, quick actions |
+| `/company`   | Live company profile: metadata, about, location map and open-position cards                       |
 
-Rail destinations other than the workbench (Positions, Resumes, Interviews, Company profile,
-Settings) are routed placeholders ready for the next screens. The account menu has the language
-toggle and logout.
+Interviews and Settings remain routed placeholders. The account menu has the language toggle and
+logout.
 
 ## Backend connection
 
