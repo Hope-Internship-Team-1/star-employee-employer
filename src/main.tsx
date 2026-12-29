@@ -1,11 +1,17 @@
-import '@ant-design/v5-patch-for-react-19';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
+import { RouterProvider } from 'react-router-dom';
 import './index.css';
+import { LocaleProvider } from './i18n/LocaleProvider';
+import router from './router';
+import { EmployerSessionProvider } from './session/EmployerSessionProvider';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <LocaleProvider>
+      <EmployerSessionProvider>
+        <RouterProvider router={router} />
+      </EmployerSessionProvider>
+    </LocaleProvider>
   </StrictMode>,
 );
