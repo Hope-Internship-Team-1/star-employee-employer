@@ -95,3 +95,117 @@ export function formatSalaryCompact(value: number, locale: Locale): string {
   }).format(value);
   return (locale === 'id' ? `Rp ${compact}` : `IDR ${compact}`).replace(/\u00a0/g, ' ');
 }
+
+function extractYearLabel(value: string | number | null | undefined, locale: Locale): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'number') return value > 0 ? String(value) : '';
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  if (/^\d{4}$/.test(trimmed)) return trimmed;
+  const parsed = new Date(trimmed);
+  if (!Number.isNaN(parsed.getTime())) {
+    return new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', {
+      timeZone: WIB,
+      month: 'short',
+      year: 'numeric',
+    }).format(parsed);
+  }
+  const yearMatch = trimmed.match(/\b(19|20)\d{2}\b/);
+  return yearMatch ? yearMatch[0] : trimmed;
+}
+
+export function formatTimelineRange(
+  start: string | number | null | undefined,
+  end: string | number | null | undefined,
+  presentLabel: string,
+  locale: Locale,
+): string {
+  const startLabel = extractYearLabel(start, locale);
+  const endLabel = extractYearLabel(end, locale);
+  if (!startLabel && !endLabel) return '—';
+  if (!startLabel) return endLabel;
+  return `${startLabel} – ${endLabel || presentLabel}`;
+}
+
+export function wibDateTimeToIso(dateKey: string, timeHHMM: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !/^\d{2}:\d{2}$/.test(timeHHMM)) {
+    return null;
+  }
+  const parsed = new Date(`${dateKey}T${timeHHMM}:00+07:00`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toISOString();
+}
+
+export interface WibInterviewSlot {
+  date: string;
+  time: string;
+  chipLabel: string;
+  previewLabel: string;
+}
+
+export function upcomingWibSlots(now: Date, locale: Locale): WibInterviewSlot[] {
+  const specs = [
+    { dayOffset: 1, time: '10:00' },
+    { dayOffset: 1, time: '14:00' },
+    { dayOffset: 2, time: '11:00' },
+  ];
+  const loc = locale === 'id' ? 'id-ID' : 'en-GB';
+  const shortFmt = new Intl.DateTimeFormat(loc, {
+    timeZone: WIB,
+    weekday: 'short',
+    day: 'numeric',
+  });
+  const longFmt = new Intl.DateTimeFormat(loc, {
+    timeZone: WIB,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+
+  return specs.map(({ dayOffset, time }) => {
+    const target = new Date(now.getTime() + dayOffset * DAY_MS);
+    const date = wibDayKey(target);
+    return {
+      date,
+      time,
+      chipLabel: `${shortFmt.format(target)} · ${time}`,
+      previewLabel: `${longFmt.format(target)} · ${time} WIB`,
+    };
+  });
+}
+
+export function formatWibSlotPreview(dateKey: string, timeHHMM: string, locale: Locale): string {
+  const iso = wibDateTimeToIso(dateKey, timeHHMM);
+  if (!iso) return '';
+  const loc = locale === 'id' ? 'id-ID' : 'en-GB';
+  const dayPart = new Intl.DateTimeFormat(loc, {
+    timeZone: WIB,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).format(new Date(iso));
+  return `${dayPart} · ${timeHHMM} WIB`;
+}
+
+export function extractResumeFileName(
+  resumeUrl: string | null | undefined,
+  candidateName: string,
+): string {
+  if (resumeUrl) {
+    const clean = resumeUrl.split('?')[0].split('#')[0];
+    const last = clean.split('/').pop()?.trim();
+    if (last && !last.includes('*')) {
+      try {
+        return decodeURIComponent(last);
+      } catch {
+        return last;
+      }
+    }
+  }
+  const stem = candidateName
+    .trim()
+    .replace(/\*+/g, '')
+    .replace(/[^a-zA-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  return `${stem || 'Candidate'}_CV.pdf`;
+}
