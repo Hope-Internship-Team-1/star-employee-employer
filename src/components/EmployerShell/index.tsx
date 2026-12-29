@@ -33,7 +33,7 @@ export default function EmployerShell() {
   return (
     <div className="flex min-h-screen bg-surface text-on-surface">
       <Rail />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-rail">
         <Topbar />
         <main className="mx-auto flex w-full max-w-[1380px] flex-1 flex-col px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-8 lg:pt-6">
           <div className="page-enter flex flex-1 flex-col">
@@ -49,18 +49,23 @@ export default function EmployerShell() {
 function Rail() {
   const t = useMessages();
   return (
-    <aside className="sticky top-0 hidden h-screen w-rail shrink-0 flex-col items-center justify-between bg-primary py-md text-on-surface-dark lg:flex">
-      <div className="flex w-full flex-col items-center gap-md">
-        <div className="flex w-full justify-center border-b border-rail-hairline pb-md">
+    <aside className="group fixed inset-y-0 left-0 z-30 hidden w-rail flex-col justify-between overflow-hidden bg-primary py-md text-on-surface-dark transition-[width,box-shadow] duration-surface-enter ease-surface-enter hover:w-60 hover:shadow-xl has-[:focus-visible]:w-60 has-[:focus-visible]:shadow-xl lg:flex">
+      <div className="flex w-full flex-col gap-md">
+        <div className="flex w-full border-b border-rail-hairline px-[14px] pb-md">
           <Link
             to="/workbench"
             aria-label="Employment Star Workbench"
-            className="flex h-9 w-9 items-center justify-center rounded bg-surface font-mono text-mono-sm font-medium tracking-tight text-primary"
+            className="flex w-full items-center gap-sm overflow-hidden rounded"
           >
-            ES
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-surface font-mono text-mono-sm font-medium tracking-tight text-primary">
+              ES
+            </span>
+            <span className="whitespace-nowrap font-headline text-title-md text-on-surface-dark opacity-0 transition-opacity duration-state-change group-hover:opacity-100 group-has-[:focus-visible]:opacity-100">
+              Employment Star
+            </span>
           </Link>
         </div>
-        <nav aria-label={t.nav.primary} className="flex w-full flex-col items-center gap-sm pt-xs">
+        <nav aria-label={t.nav.primary} className="flex w-full flex-col gap-sm pt-xs">
           {NAV.map((item) => (
             <RailLink
               key={item.to}
@@ -72,7 +77,7 @@ function Rail() {
           ))}
         </nav>
       </div>
-      <div className="flex w-full justify-center border-t border-rail-hairline pt-md">
+      <div className="flex w-full border-t border-rail-hairline pt-md">
         <RailLink to="/settings" label={t.nav.settings} icon={Settings} end={false} />
       </div>
     </aside>
@@ -91,15 +96,20 @@ function RailLink({
   end: boolean;
 }) {
   return (
-    <NavLink to={to} end={end} aria-label={label} className="flex w-full justify-center py-xs">
+    <NavLink to={to} end={end} aria-label={label} className="flex w-full px-[14px] py-xs">
       {({ isActive }) => (
         <span
           className={[
-            'flex h-9 w-9 items-center justify-center rounded transition-colors duration-state-change',
+            'flex h-9 w-full items-center gap-sm overflow-hidden rounded transition-colors duration-state-change',
             isActive ? 'bg-surface text-primary' : 'text-on-surface-dark hover-rail',
           ].join(' ')}
         >
-          <Icon size={20} aria-hidden="true" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center">
+            <Icon size={20} aria-hidden="true" />
+          </span>
+          <span className="whitespace-nowrap pr-3 font-label text-label-lg opacity-0 transition-opacity duration-state-change group-hover:opacity-100 group-has-[:focus-visible]:opacity-100">
+            {label}
+          </span>
         </span>
       )}
     </NavLink>
