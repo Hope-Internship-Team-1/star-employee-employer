@@ -4,6 +4,7 @@ import { RequireEmployer, RouteErrorPage } from '../components/RouteGuards';
 import LoginPage from '../pages/Login';
 import NotFoundPage from '../pages/NotFound';
 import PlaceholderPage from '../pages/Placeholder';
+import CompanyPage from '../pages/Company';
 import PositionEditorPage from '../pages/PositionEditor';
 import PositionsPage from '../pages/Positions';
 import ResumesPage from '../pages/Resumes';
@@ -29,7 +30,7 @@ const router = createBrowserRouter([
               { path: 'candidates', element: <ResumesPage /> },
               { path: 'candidates/:id', element: <ResumesPage /> },
               { path: 'interviews', element: <PlaceholderPage section="interviews" /> },
-              { path: 'company', element: <PlaceholderPage section="company" /> },
+              { path: 'company', element: <CompanyPage /> },
               { path: 'settings', element: <PlaceholderPage section="settings" /> },
             ],
           },
