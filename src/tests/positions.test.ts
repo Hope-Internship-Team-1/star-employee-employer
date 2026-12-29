@@ -1,8 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  copyEmployerPosition,
+  createEmployerPosition,
+  deleteEmployerPosition,
   listEmployerPositions,
   normalizePositionState,
   publishEmployerPosition,
+  refreshEmployerPosition,
+  takeDownEmployerPosition,
+  updateEmployerPosition,
   validatePositionInput,
   type EmployerPosition,
 } from '../services/positions';
@@ -95,5 +101,31 @@ describe('positions service', () => {
     expect(published.state).toBe('live');
     expect(String(fetchMock.mock.calls[1][0])).toContain('/employer/positions/job_1/publish');
     expect(fetchMock.mock.calls[1][1]?.method).toBe('POST');
+  });
+
+  it('calls create, update, take-down, copy, refresh, and delete endpoints', async () => {
+    const okJson = () =>
+      new Response(
+        JSON.stringify({ id: 'job_2', title: { en: 'SRE', id: 'SRE' }, city: 'Bandung' }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => okJson());
+
+    await createEmployerPosition({ title: { en: 'SRE', id: 'SRE' }, city: 'Bandung' });
+    await updateEmployerPosition('job_2', { city: 'Jakarta' });
+    await takeDownEmployerPosition('job_2');
+    await copyEmployerPosition('job_2');
+    await refreshEmployerPosition('job_2');
+    await deleteEmployerPosition('job_2');
+
+    expect(fetchMock).toHaveBeenCalledTimes(6);
+    expect(fetchMock.mock.calls[0][1]?.method).toBe('POST');
+    expect(String(fetchMock.mock.calls[1][0])).toContain('/employer/positions/job_2');
+    expect(fetchMock.mock.calls[1][1]?.method).toBe('PATCH');
+    expect(String(fetchMock.mock.calls[2][0])).toContain('/employer/positions/job_2/take-down');
+    expect(String(fetchMock.mock.calls[3][0])).toContain('/employer/positions/job_2/copy');
+    expect(String(fetchMock.mock.calls[4][0])).toContain('/employer/positions/job_2/refresh');
+    expect(fetchMock.mock.calls[5][1]?.method).toBe('DELETE');
   });
 });
